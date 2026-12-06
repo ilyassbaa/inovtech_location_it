@@ -4,7 +4,7 @@ Module Odoo 20 Community de gestion des contrats de location de matériel inform
 Projet ERP, ENSA Khouribga, filière MGSI, 2026-2027.
 
 ## Équipe
-- Mohamed El Amine Jayed : environnement local, données, Git
+- Mohamed El Amine Jayed
 - Yassine Lhamidi
 - Ilyass Bahri
 - Yahya Ahbala

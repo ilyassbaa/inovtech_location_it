@@ -65,7 +65,7 @@ class InovtechLocation(models.Model):
 
     duree_jours = fields.Integer(
         string='Durée prévue (jours)',
-        compute='_compute_montants',
+        compute='_compute_duree',
         store=True
     )
     jours_retard = fields.Integer(
@@ -89,8 +89,15 @@ class InovtechLocation(models.Model):
         store=True
     )
 
+    @api.depends('date_debut', 'date_fin_prevue')
+    def _compute_duree(self):
+        for rec in self:
+            if rec.date_debut and rec.date_fin_prevue and rec.date_fin_prevue >= rec.date_debut:
+                rec.duree_jours = (rec.date_fin_prevue - rec.date_debut).days + 1
+            else:
+                rec.duree_jours = 0
+
     @api.depends(
-        'date_debut',
         'date_fin_prevue',
         'date_retour_reelle',
         'ligne_ids.sous_total',
@@ -99,11 +106,6 @@ class InovtechLocation(models.Model):
     )
     def _compute_montants(self):
         for rec in self:
-            duree = 0
-            if rec.date_debut and rec.date_fin_prevue and rec.date_fin_prevue >= rec.date_debut:
-                duree = (rec.date_fin_prevue - rec.date_debut).days + 1
-            rec.duree_jours = duree
-
             sous_total = sum(line.sous_total for line in rec.ligne_ids)
             rec.sous_total_location = sous_total
 

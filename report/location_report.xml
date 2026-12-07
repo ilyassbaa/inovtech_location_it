@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_inovtech_location" model="ir.actions.report">
+        <field name="name">Contrat de Location</field>
+        <field name="model">inovtech.location</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">inovtech_location_it.report_location_contrat</field>
+        <field name="print_report_name">'Contrat - %s' % object.name.replace('/', '-')</field>
+        <field name="binding_model_id" ref="model_inovtech_location"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_location_contrat_document">
+        <t t-call="web.external_layout">
+            <div class="page">
+                <h4>InovTech - Fourniture et intégration IT B2B</h4>
+                <h2>Contrat de Location &amp; Bon de Sortie Matériel IT</h2>
+                <h3 t-field="doc.name"/>
+                <table class="table table-sm table-borderless">
+                    <tr>
+                        <td><strong>Client :</strong> <span t-field="doc.partner_id.name"/></td>
+                        <td><strong>Hub logistique :</strong> <span t-field="doc.warehouse_id.name"/></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Date de début :</strong> <span t-field="doc.date_debut"/></td>
+                        <td><strong>Retour prévu :</strong> <span t-field="doc.date_fin_prevue"/></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Durée :</strong> <span t-field="doc.duree_jours"/> jour(s)</td>
+                        <td><strong>Retour réel :</strong> <span t-field="doc.date_retour_reelle"/></td>
+                    </tr>
+                </table>
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Matériel</th>
+                            <th>N° de série</th>
+                            <th class="text-end">Qté</th>
+                            <th class="text-end">Tarif / jour (DH)</th>
+                            <th class="text-end">Sous-total (DH)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="doc.ligne_ids" t-as="line">
+                            <td><span t-field="line.product_id.display_name"/></td>
+                            <td><span t-field="line.numero_serie"/></td>
+                            <td class="text-end"><span t-field="line.quantite"/></td>
+                            <td class="text-end"><span t-field="line.tarif_journalier"/></td>
+                            <td class="text-end"><span t-field="line.sous_total"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <table class="table table-sm w-50 ms-auto">
+                    <tr>
+                        <td>Sous-total location</td>
+                        <td class="text-end"><span t-field="doc.sous_total_location"/> DH</td>
+                    </tr>
+                    <tr>
+                        <td>Pénalités de retard (<span t-field="doc.jours_retard"/> j)</td>
+                        <td class="text-end"><span t-field="doc.penalite_retard"/> DH</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Total HT</strong></td>
+                        <td class="text-end"><strong><span t-field="doc.montant_total"/> DH</strong></td>
+                    </tr>
+                </table>
+                <p t-if="doc.notes"><strong>Conditions et remarques :</strong> <span t-field="doc.notes"/></p>
+                <table class="table table-bordered mt-4">
+                    <tr>
+                        <th class="w-50">Signature InovTech</th>
+                        <th class="w-50">Signature du client (lu et approuvé)</th>
+                    </tr>
+                    <tr>
+                        <td style="height: 90px;"/>
+                        <td style="height: 90px;"/>
+                    </tr>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_location_contrat">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="inovtech_location_it.report_location_contrat_document"/>
+            </t>
+        </t>
+    </template>
+</odoo>

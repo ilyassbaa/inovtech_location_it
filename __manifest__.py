@@ -13,7 +13,13 @@
     'website': 'https://inovtech.ma',
     'depends': ['base', 'product', 'stock', 'account'],
     'data': [
+        'security/location_security.xml',
+        'security/ir.access.csv',
         'views/location_views.xml',
+        'report/location_report.xml',
+    ],
+    'demo': [
+        'demo/location_demo.xml',
     ],
     'installable': True,
     'application': True,

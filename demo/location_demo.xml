@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="demo_partner_infoplus" model="res.partner">
+        <field name="name">InfoPlus Solutions SA</field>
+        <field name="is_company" eval="True"/>
+        <field name="city">Casablanca</field>
+    </record>
+
+    <record id="demo_partner_datacloud" model="res.partner">
+        <field name="name">DataCloud Hébergement SARL</field>
+        <field name="is_company" eval="True"/>
+        <field name="city">Rabat</field>
+    </record>
+
+    <record id="demo_product_laptop" model="product.product">
+        <field name="name">PC Portable Professionnel (location)</field>
+        <field name="type">consu</field>
+        <field name="list_price">9000.0</field>
+    </record>
+
+    <record id="demo_product_server" model="product.product">
+        <field name="name">Serveur Rack 1U (location)</field>
+        <field name="type">consu</field>
+        <field name="list_price">25000.0</field>
+    </record>
+
+    <record id="demo_location_1" model="inovtech.location">
+        <field name="partner_id" ref="demo_partner_infoplus"/>
+        <field name="warehouse_id" ref="stock.warehouse0"/>
+        <field name="date_debut" eval="DateTime.today().strftime('%Y-%m-%d')"/>
+        <field name="date_fin_prevue" eval="(DateTime.today() + timedelta(days=6)).strftime('%Y-%m-%d')"/>
+        <field name="notes">Matériel livré avec chargeurs et câbles d'alimentation.</field>
+        <field name="ligne_ids" eval="[
+            (0, 0, {'product_id': ref('demo_product_laptop'), 'numero_serie': 'LAP-0001', 'quantite': 1, 'tarif_journalier': 150.0}),
+            (0, 0, {'product_id': ref('demo_product_server'), 'numero_serie': 'SRV-0001', 'quantite': 1, 'tarif_journalier': 500.0}),
+        ]"/>
+    </record>
+</odoo>

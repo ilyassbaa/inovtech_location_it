@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_inovtech_location" model="ir.module.category">
+        <field name="name">Location IT</field>
+        <field name="sequence">50</field>
+    </record>
+
+    <record id="privilege_inovtech_location" model="res.groups.privilege">
+        <field name="name">Location IT</field>
+        <field name="category_id" ref="module_category_inovtech_location"/>
+    </record>
+
+    <record id="group_location_user" model="res.groups">
+        <field name="name">Agent de Location</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_inovtech_location"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_location_manager" model="res.groups">
+        <field name="name">Responsable Location</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_inovtech_location"/>
+        <field name="implied_ids" eval="[(4, ref('group_location_user')), (4, ref('account.group_account_invoice'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

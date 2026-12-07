@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_location_user,inovtech.location agent,inovtech.location,group_location_user,cru,
+access_location_manager,inovtech.location responsable,inovtech.location,group_location_manager,crud,
+access_location_ligne_user,inovtech.location.ligne agent,inovtech.location.ligne,group_location_user,cru,
+access_location_ligne_manager,inovtech.location.ligne responsable,inovtech.location.ligne,group_location_manager,crud,

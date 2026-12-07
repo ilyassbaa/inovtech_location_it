@@ -12,7 +12,9 @@
     'author': 'Yassine Lhamidi, Mohamed El Amine Jayed, Ilyass Bahri, Yahya Ahbala',
     'website': 'https://inovtech.ma',
     'depends': ['base', 'product', 'stock', 'account'],
-    'data': [],
+    'data': [
+        'views/location_views.xml',
+    ],
     'installable': True,
     'application': True,
     'license': 'LGPL-3',

@@ -11,7 +11,8 @@ class InovtechLocation(models.Model):
         string='Référence Contrat',
         required=True,
         copy=False,
-        default=lambda self: self.env['ir.sequence'].next_by_code('inovtech.location') or 'LOC/2026/NEW'
+        readonly=True,
+        default='Nouveau'
     )
     partner_id = fields.Many2one(
         'res.partner',
@@ -89,6 +90,15 @@ class InovtechLocation(models.Model):
         store=True
     )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        # La référence est attribuée à l'enregistrement (et non en valeur par défaut)
+        # pour ne pas consommer un numéro de séquence à chaque ouverture de formulaire.
+        for vals in vals_list:
+            if vals.get('name', 'Nouveau') == 'Nouveau':
+                vals['name'] = self.env['ir.sequence'].next_by_code('inovtech.location') or 'Nouveau'
+        return super().create(vals_list)
+
     @api.depends('date_debut', 'date_fin_prevue')
     def _compute_duree(self):
         for rec in self:
@@ -128,22 +138,30 @@ class InovtechLocation(models.Model):
 
     def action_confirm(self):
         for rec in self:
+            if rec.state != 'draft':
+                raise ValidationError("Seul un contrat en brouillon peut être confirmé.")
             if not rec.ligne_ids:
                 raise ValidationError("Vous devez ajouter au moins un équipement avant de confirmer le contrat.")
             rec.state = 'confirmed'
 
     def action_start(self):
         for rec in self:
+            if rec.state != 'confirmed':
+                raise ValidationError("Seul un contrat confirmé peut être démarré.")
             rec.state = 'ongoing'
 
     def action_return(self):
         for rec in self:
+            if rec.state != 'ongoing':
+                raise ValidationError("Seul un contrat en cours peut être retourné.")
             if not rec.date_retour_reelle:
                 rec.date_retour_reelle = fields.Date.context_today(self)
             rec.state = 'returned'
 
     def action_create_invoice(self):
         for rec in self:
+            if rec.state != 'returned':
+                raise ValidationError("Seul un contrat retourné peut être facturé.")
             if rec.invoice_id:
                 raise ValidationError("Une facture est déjà associée à ce contrat.")
             invoice_lines = []
@@ -177,6 +195,8 @@ class InovtechLocation(models.Model):
 
     def action_reset_draft(self):
         for rec in self:
+            if rec.state != 'cancelled':
+                raise ValidationError("Seul un contrat annulé peut être remis en brouillon.")
             rec.state = 'draft'
 
 

@@ -4,7 +4,7 @@
         <record id="seq_inovtech_location" model="ir.sequence">
             <field name="name">Séquence Contrat Location IT</field>
             <field name="code">inovtech.location</field>
-            <field name="prefix">LOC/2026/</field>
+            <field name="prefix">LOC/%(year)s/</field>
             <field name="padding">4</field>
             <field name="number_increment">1</field>
             <field name="number_next">1</field>
@@ -65,6 +65,7 @@
                             string="Créer Facture"
                             type="object"
                             class="btn-primary"
+                            groups="inovtech_location_it.group_location_manager"
                             invisible="state != 'returned' or invoice_id"/>
                     <button name="action_cancel"
                             string="Annuler"
@@ -194,6 +195,7 @@
 
     <menuitem id="menu_inovtech_location_root"
               name="Location IT"
+              groups="inovtech_location_it.group_location_user"
               sequence="10"/>
 
     <menuitem id="menu_inovtech_location_contrats"

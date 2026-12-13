@@ -10,7 +10,7 @@
     """,
     'category': 'Services/Rental',
     'author': 'Yassine Lhamidi, Mohamed El Amine Jayed, Ilyass Bahri, Yahya Ahbala',
-    'website': 'https://inovtech.ma',
+    'website': 'https://github.com/ilyassbaa/inovtech_location_it',,
     'depends': ['base', 'product', 'stock', 'account'],
     'data': [
         'security/location_security.xml',

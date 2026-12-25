@@ -1,6 +1,6 @@
 {
     'name': 'InovTech - Location Matériel IT',
-    'version': '1.0',
+    'version': '1.1',
     'summary': 'Gestion des contrats de location de matériel informatique B2B',
     'description': """
         Module personnalisé pour InovTech permettant de gérer la location

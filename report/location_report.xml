@@ -59,6 +59,10 @@
                         <td>Pénalités de retard (<span t-field="doc.jours_retard"/> j)</td>
                         <td class="text-end"><span t-field="doc.penalite_retard"/> DH</td>
                     </tr>
+                    <tr t-if="doc.frais_degats">
+                        <td>Frais de dégâts</td>
+                        <td class="text-end"><span t-field="doc.frais_degats"/> DH</td>
+                    </tr>
                     <tr>
                         <td><strong>Total HT</strong></td>
                         <td class="text-end"><strong><span t-field="doc.montant_total"/> DH</strong></td>

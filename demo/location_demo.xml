@@ -35,4 +35,55 @@
             (0, 0, {'product_id': ref('demo_product_server'), 'numero_serie': 'SRV-0001', 'quantite': 1, 'tarif_journalier': 500.0}),
         ]"/>
     </record>
+
+    <!-- Contrats dans différents états, obtenus par les vraies actions du workflow -->
+    <record id="demo_location_2" model="inovtech.location">
+        <field name="partner_id" ref="demo_partner_datacloud"/>
+        <field name="warehouse_id" ref="stock.warehouse0"/>
+        <field name="date_debut" eval="(DateTime.today() + timedelta(days=3)).strftime('%Y-%m-%d')"/>
+        <field name="date_fin_prevue" eval="(DateTime.today() + timedelta(days=12)).strftime('%Y-%m-%d')"/>
+        <field name="ligne_ids" eval="[
+            (0, 0, {'product_id': ref('demo_product_server'), 'numero_serie': 'SRV-0002', 'quantite': 1, 'tarif_journalier': 500.0}),
+        ]"/>
+    </record>
+    <function model="inovtech.location" name="action_confirm" eval="[ref('demo_location_2')]"/>
+
+    <record id="demo_location_3" model="inovtech.location">
+        <field name="partner_id" ref="demo_partner_infoplus"/>
+        <field name="warehouse_id" ref="stock.warehouse0"/>
+        <field name="date_debut" eval="(DateTime.today() + timedelta(days=-12)).strftime('%Y-%m-%d')"/>
+        <field name="date_fin_prevue" eval="(DateTime.today() + timedelta(days=-3)).strftime('%Y-%m-%d')"/>
+        <field name="notes">Location en retard : matériel non rendu.</field>
+        <field name="ligne_ids" eval="[
+            (0, 0, {'product_id': ref('demo_product_laptop'), 'numero_serie': 'LAP-0002', 'quantite': 1, 'tarif_journalier': 150.0}),
+        ]"/>
+    </record>
+    <function model="inovtech.location" name="action_confirm" eval="[ref('demo_location_3')]"/>
+    <function model="inovtech.location" name="action_start" eval="[ref('demo_location_3')]"/>
+
+    <record id="demo_location_4" model="inovtech.location">
+        <field name="partner_id" ref="demo_partner_datacloud"/>
+        <field name="warehouse_id" ref="stock.warehouse0"/>
+        <field name="date_debut" eval="(DateTime.today() + timedelta(days=-20)).strftime('%Y-%m-%d')"/>
+        <field name="date_fin_prevue" eval="(DateTime.today() + timedelta(days=-10)).strftime('%Y-%m-%d')"/>
+        <field name="date_retour_reelle" eval="(DateTime.today() + timedelta(days=-8)).strftime('%Y-%m-%d')"/>
+        <field name="notes">Rendu avec 2 jours de retard, écran endommagé.</field>
+        <field name="ligne_ids" eval="[
+            (0, 0, {'product_id': ref('demo_product_laptop'), 'numero_serie': 'LAP-0003', 'quantite': 1, 'tarif_journalier': 150.0, 'etat_retour': 'damaged', 'frais_degat': 1200.0}),
+        ]"/>
+    </record>
+    <function model="inovtech.location" name="action_confirm" eval="[ref('demo_location_4')]"/>
+    <function model="inovtech.location" name="action_start" eval="[ref('demo_location_4')]"/>
+    <function model="inovtech.location" name="action_return" eval="[ref('demo_location_4')]"/>
+
+    <record id="demo_location_5" model="inovtech.location">
+        <field name="partner_id" ref="demo_partner_infoplus"/>
+        <field name="warehouse_id" ref="stock.warehouse0"/>
+        <field name="date_debut" eval="(DateTime.today() + timedelta(days=5)).strftime('%Y-%m-%d')"/>
+        <field name="date_fin_prevue" eval="(DateTime.today() + timedelta(days=9)).strftime('%Y-%m-%d')"/>
+        <field name="ligne_ids" eval="[
+            (0, 0, {'product_id': ref('demo_product_server'), 'numero_serie': 'SRV-0003', 'quantite': 1, 'tarif_journalier': 500.0}),
+        ]"/>
+    </record>
+    <function model="inovtech.location" name="action_cancel" eval="[ref('demo_location_5')]"/>
 </odoo>

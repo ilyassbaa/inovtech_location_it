@@ -20,7 +20,7 @@
                   decoration-info="state == 'confirmed'"
                   decoration-warning="state == 'ongoing'"
                   decoration-success="state in ('returned', 'invoiced')"
-                  decoration-danger="state == 'cancelled' or jours_retard &gt; 0">
+                  decoration-danger="state == 'cancelled' or retard_actuel &gt; 0">
                 <field name="name"/>
                 <field name="partner_id"/>
                 <field name="warehouse_id"/>
@@ -29,7 +29,7 @@
                 <field name="date_fin_prevue"/>
                 <field name="date_retour_reelle" optional="hide"/>
                 <field name="duree_jours" optional="show"/>
-                <field name="jours_retard" optional="show"/>
+                <field name="retard_actuel" optional="show"/>
                 <field name="montant_total" sum="Total (DH)"/>
                 <field name="state" widget="badge"
                        decoration-info="state == 'confirmed'"
@@ -78,7 +78,24 @@
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,confirmed,ongoing,returned,invoiced"/>
                 </header>
+                <div class="alert alert-danger mb-0" role="alert"
+                     invisible="state != 'ongoing' or retard_actuel == 0">
+                    Matériel non rendu : <field name="retard_actuel" class="oe_inline"/> jour(s) de retard.
+                </div>
+                <div class="alert alert-warning mb-0" role="alert"
+                     invisible="not degat_sans_frais or state not in ('ongoing', 'returned')">
+                    Un équipement est endommagé ou manquant sans frais de dégât renseignés.
+                </div>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoice"
+                                string="Facture"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="attach_money"
+                                groups="inovtech_location_it.group_location_manager"
+                                invisible="not invoice_id"/>
+                    </div>
                     <div class="oe_title">
                         <h1>
                             <field name="name" readonly="1"/>
@@ -101,19 +118,24 @@
                     </group>
                     <notebook>
                         <page string="Équipements Loués" name="equipements">
-                            <field name="ligne_ids" readonly="state in ('returned', 'invoiced', 'cancelled')">
+                            <field name="ligne_ids" readonly="state in ('invoiced', 'cancelled')"
+                                   create="state != 'returned'" delete="state != 'returned'">
                                 <list editable="bottom">
-                                    <field name="product_id"/>
-                                    <field name="numero_serie"/>
-                                    <field name="quantite"/>
-                                    <field name="tarif_journalier"/>
-                                    <field name="etat_retour"/>
+                                    <field name="product_id" readonly="parent.state == 'returned'"/>
+                                    <field name="numero_serie" readonly="parent.state == 'returned'"/>
+                                    <field name="quantite" readonly="parent.state == 'returned'"/>
+                                    <field name="tarif_journalier" readonly="parent.state == 'returned'"/>
+                                    <field name="etat_retour" column_invisible="parent.state in ('draft', 'confirmed')"/>
+                                    <field name="frais_degat"
+                                           column_invisible="parent.state in ('draft', 'confirmed')"
+                                           invisible="etat_retour not in ('damaged', 'missing')"/>
                                     <field name="sous_total" sum="Sous-total Équipements"/>
                                 </list>
                             </field>
                             <group class="oe_subtotal_footer">
                                 <field name="sous_total_location"/>
                                 <field name="penalite_retard"/>
+                                <field name="frais_degats" invisible="not frais_degats"/>
                                 <field name="montant_total" class="oe_subtotal_footer_separator"/>
                             </group>
                         </page>
@@ -143,6 +165,9 @@
                 <filter string="En retard"
                         name="filter_late"
                         domain="['|', ('jours_retard', '&gt;', 0), '&amp;', ('state', '=', 'ongoing'), ('date_fin_prevue', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter string="Endommagé ou manquant"
+                        name="filter_damaged"
+                        domain="[('ligne_ids.etat_retour', 'in', ('damaged', 'missing'))]"/>
                 <filter string="À facturer"
                         name="filter_to_invoice"
                         domain="[('state', '=', 'returned'), ('invoice_id', '=', False)]"/>
@@ -178,10 +203,75 @@
         </field>
     </record>
 
+    <record id="view_inovtech_location_kanban" model="ir.ui.view">
+        <field name="name">inovtech.location.kanban</field>
+        <field name="model">inovtech.location</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" records_draggable="false"
+                    group_create="false" quick_create="false">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="name" class="fw-bolder"/>
+                            <field name="state" widget="label_selection"
+                                   options="{'classes': {'draft': 'default', 'confirmed': 'info', 'ongoing': 'warning', 'returned': 'success', 'invoiced': 'success', 'cancelled': 'danger'}}"/>
+                        </div>
+                        <field name="partner_id"/>
+                        <field name="warehouse_id" class="text-muted"/>
+                        <div class="text-muted">
+                            <field name="date_debut"/> → <field name="date_fin_prevue"/>
+                        </div>
+                        <div class="text-danger fw-bold" invisible="retard_actuel == 0">
+                            <field name="retard_actuel"/> jour(s) de retard
+                        </div>
+                        <footer class="pt-1">
+                            <span class="fw-bold"><field name="montant_total"/> DH</span>
+                            <field name="user_id" widget="many2one_avatar_user" class="ms-auto"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_inovtech_location_pivot" model="ir.ui.view">
+        <field name="name">inovtech.location.pivot</field>
+        <field name="model">inovtech.location</field>
+        <field name="arch" type="xml">
+            <pivot string="Analyse des Locations">
+                <field name="partner_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="sous_total_location" type="measure"/>
+                <field name="penalite_retard" type="measure"/>
+                <field name="montant_total" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_inovtech_location_graph" model="ir.ui.view">
+        <field name="name">inovtech.location.graph</field>
+        <field name="model">inovtech.location</field>
+        <field name="arch" type="xml">
+            <graph string="Analyse des Locations" type="bar">
+                <field name="date_debut" interval="month"/>
+                <field name="warehouse_id"/>
+                <field name="montant_total" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_inovtech_location_analyse" model="ir.actions.act_window">
+        <field name="name">Analyse des Locations</field>
+        <field name="res_model">inovtech.location</field>
+        <field name="view_mode">graph,pivot</field>
+        <field name="domain">[('state', '!=', 'cancelled')]</field>
+        <field name="search_view_id" ref="view_inovtech_location_search"/>
+    </record>
+
     <record id="action_inovtech_location" model="ir.actions.act_window">
         <field name="name">Contrats de Location</field>
         <field name="res_model">inovtech.location</field>
-        <field name="view_mode">list,form,calendar</field>
+        <field name="view_mode">list,kanban,form,calendar</field>
         <field name="search_view_id" ref="view_inovtech_location_search"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
@@ -203,4 +293,10 @@
               parent="menu_inovtech_location_root"
               action="action_inovtech_location"
               sequence="10"/>
+
+    <menuitem id="menu_inovtech_location_analyse"
+              name="Analyse"
+              parent="menu_inovtech_location_root"
+              action="action_inovtech_location_analyse"
+              sequence="20"/>
 </odoo>

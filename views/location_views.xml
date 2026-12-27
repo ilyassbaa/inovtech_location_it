@@ -114,6 +114,7 @@
                             <field name="date_retour_reelle" readonly="state in ('invoiced', 'cancelled')"/>
                             <field name="duree_jours"/>
                             <field name="jours_retard" invisible="jours_retard == 0"/>
+                            <field name="taux_penalite" invisible="jours_retard == 0"/>
                         </group>
                     </group>
                     <notebook>
@@ -283,6 +284,31 @@
         </field>
     </record>
 
+    <record id="view_inovtech_location_settings" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.inovtech.location</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Location IT" string="Location IT" name="inovtech_location_it">
+                    <block title="Retards">
+                        <setting string="Taux de pénalité de retard"
+                                 help="Pourcentage du tarif journalier facturé par jour de retard. S'applique aux nouveaux contrats.">
+                            <field name="taux_penalite_location" class="oe_inline"/><span> %</span>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_inovtech_location_settings" model="ir.actions.act_window">
+        <field name="name">Paramètres</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'inovtech_location_it'}</field>
+    </record>
+
     <menuitem id="menu_inovtech_location_root"
               name="Location IT"
               groups="inovtech_location_it.group_location_user"
@@ -299,4 +325,11 @@
               parent="menu_inovtech_location_root"
               action="action_inovtech_location_analyse"
               sequence="20"/>
+
+    <menuitem id="menu_inovtech_location_settings"
+              name="Paramètres"
+              parent="menu_inovtech_location_root"
+              action="action_inovtech_location_settings"
+              groups="base.group_system"
+              sequence="30"/>
 </odoo>

@@ -9,7 +9,7 @@ class InovtechLocation(models.Model):
 
     # Champs non modifiables une fois le matériel sorti (mêmes règles que le formulaire,
     # mais appliquées côté serveur : import, RPC, calendrier...).
-    _CHAMPS_VERROUILLES_SORTIE = {'partner_id', 'warehouse_id', 'date_debut', 'date_fin_prevue'}
+    _CHAMPS_VERROUILLES_SORTIE = {'partner_id', 'warehouse_id', 'date_debut', 'date_fin_prevue', 'taux_penalite'}
 
     name = fields.Char(
         string='Référence Contrat',
@@ -79,6 +79,15 @@ class InovtechLocation(models.Model):
         compute='_compute_montants',
         store=True
     )
+    # Copié depuis les paramètres à la création : changer le réglage ne modifie pas
+    # les contrats existants.
+    taux_penalite = fields.Float(
+        string='Taux de pénalité (%)',
+        default=lambda self: self.env['ir.config_parameter'].sudo().get_float(
+            'inovtech_location_it.taux_penalite', 120.0),
+        readonly=True,
+        copy=False
+    )
     # Non stocké : dépend de la date du jour tant que le matériel n'est pas rendu.
     retard_actuel = fields.Integer(
         string='Jours de retard',
@@ -128,7 +137,7 @@ class InovtechLocation(models.Model):
             if rec.state in ('ongoing', 'returned') and self._CHAMPS_VERROUILLES_SORTIE & vals.keys():
                 raise ValidationError(
                     f"Le matériel du contrat {rec.name} est déjà sorti : "
-                    "le client, le hub et les dates prévues ne sont plus modifiables."
+                    "le client, le hub, les dates prévues et le taux de pénalité ne sont plus modifiables."
                 )
         return super().write(vals)
 
@@ -156,6 +165,7 @@ class InovtechLocation(models.Model):
     @api.depends(
         'date_fin_prevue',
         'date_retour_reelle',
+        'taux_penalite',
         'ligne_ids.sous_total',
         'ligne_ids.tarif_journalier',
         'ligne_ids.quantite',
@@ -173,7 +183,7 @@ class InovtechLocation(models.Model):
             rec.jours_retard = retard
 
             tarif_jour_global = sum(line.quantite * line.tarif_journalier for line in rec.ligne_ids)
-            rec.penalite_retard = retard * tarif_jour_global * 1.20
+            rec.penalite_retard = retard * tarif_jour_global * rec.taux_penalite / 100
             rec.frais_degats = sum(line._frais_a_facturer() for line in rec.ligne_ids)
             rec.montant_total = sous_total + rec.penalite_retard + rec.frais_degats
 
@@ -290,7 +300,7 @@ class InovtechLocation(models.Model):
         penalites = {}
         for line, move_line in zip(self.ligne_ids, move.invoice_line_ids):
             taxes = move_line.tax_ids
-            penalite = self.jours_retard * line.quantite * line.tarif_journalier * 1.20
+            penalite = self.jours_retard * line.quantite * line.tarif_journalier * self.taux_penalite / 100
             penalites[taxes] = penalites.get(taxes, 0.0) + penalite
             if line._frais_a_facturer() > 0:
                 etat = dict(line._fields['etat_retour'].selection)[line.etat_retour]

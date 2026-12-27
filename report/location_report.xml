@@ -69,6 +69,7 @@
                     </tr>
                 </table>
                 <p t-if="doc.notes"><strong>Conditions et remarques :</strong> <span t-field="doc.notes"/></p>
+                <p>Tout jour de retard est facturé à <strong><t t-out="('%g' % doc.taux_penalite).replace('.', ',')"/> %</strong> du tarif journalier.</p>
                 <table class="table table-bordered mt-4">
                     <tr>
                         <th class="w-50">Signature InovTech</th>
